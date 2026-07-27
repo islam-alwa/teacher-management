@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Management System</title>
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#070b14; --panel:#0d1324; --panel-2:#10192e; --border:#22304b;
+      --text:#e8eefc; --muted:#92a1bf; --brand:#7c8cff; --brand-2:#5ae0b2;
+      --danger:#ff6b81; --warn:#f7c948; --ok:#35c58a; --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --radius:18px;
+    }
+    [data-theme="light"]{
+      --bg:#eef2fb; --panel:#ffffff; --panel-2:#f7f9fe; --border:#d6def0;
+      --text:#121826; --muted:#5a6782; --shadow: 0 10px 30px rgba(24,39,75,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(1200px 700px at 10% 0%, rgba(124,140,255,.14), transparent 55%),
+                  radial-gradient(900px 600px at 90% 10%, rgba(90,224,178,.10), transparent 45%), var(--bg);
+      color:var(--text);
+    }
+    .app{display:grid; grid-template-columns: 280px 1fr; min-height:100vh}
+    .sidebar{
+      padding:18px; border-left:1px solid var(--border); background: rgba(255,255,255,.02);
+      position:sticky; top:0; height:100vh; overflow:auto; backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center; padding:14px; background:var(--panel); border:1px solid var(--border);
+      border-radius:22px; box-shadow:var(--shadow); margin-bottom:16px;
+    }
+    .brand-badge{
+      width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+      background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; font-weight:800;
+    }
+    .brand h1{font-size:15px; margin:0 0 3px}
+    .brand p{margin:0; font-size:12px; color:var(--muted)}
+    .nav{display:grid; gap:8px; margin-top:14px}
+    .nav button, .ghost-btn, .primary-btn, .danger-btn{
+      border:1px solid var(--border); background:var(--panel); color:var(--text); border-radius:14px; padding:12px 14px;
+      display:flex; align-items:center; gap:10px; cursor:pointer; width:100%; justify-content:flex-start; transition:.15s ease;
+    }
+    .nav button.active, .nav button:hover{background:var(--panel-2); transform: translateY(-1px)}
+    .sidebar-card{
+      margin-top:16px; background:var(--panel); border:1px solid var(--border); border-radius:22px; padding:14px;
+      box-shadow:var(--shadow);
+    }
+    .sidebar-card h3{margin:0 0 10px; font-size:14px}
+    .year-list{display:grid; gap:8px}
+    .year-pill{
+      border:1px solid var(--border); background:var(--panel-2); border-radius:14px; padding:10px 12px; cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .year-pill.active{outline:2px solid rgba(124,140,255,.35)}
+    .sidebar small{color:var(--muted)}
+    .main{padding:20px; overflow:auto}
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .search{
+      flex:1; min-width:280px; display:flex; gap:10px; align-items:center; background:var(--panel);
+      border:1px solid var(--border); border-radius:18px; padding:12px 14px; box-shadow:var(--shadow);
+    }
+    .search input{
+      width:100%; background:transparent; border:0; outline:none; color:var(--text); font-size:14px;
+    }
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap}
+    .primary-btn{background:linear-gradient(135deg, var(--brand), #6674ff); color:#fff; border:0}
+    .danger-btn{background:linear-gradient(135deg, #ff6b81, #ff4d61); color:#fff; border:0}
+    .ghost-btn{width:auto}
+    .grid{display:grid; gap:16px}
+    .stats{grid-template-columns: repeat(4, minmax(0, 1fr))}
+    .cards{display:grid; gap:16px; grid-template-columns: repeat(12, 1fr)}
+    .card{
+      background:var(--panel); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); padding:16px;
+      position:relative; overflow:hidden;
+    }
+    .stat{grid-column: span 3}
+    .card h4{margin:0; font-size:13px; color:var(--muted); font-weight:600}
+    .card .value{font-size:30px; margin-top:10px; font-weight:800}
+    .card .sub{color:var(--muted); font-size:12px; margin-top:8px}
+    .section{display:grid; gap:16px; grid-template-columns: 1.3fr .7fr}
+    .section > .card{min-height:240px}
+    .table-wrap{overflow:auto; border-radius:18px}
+    table{width:100%; border-collapse:collapse; min-width:900px}
+    th,td{padding:12px 10px; border-bottom:1px solid var(--border); text-align:right; font-size:14px}
+    th{color:var(--muted); font-weight:700; background: rgba(255,255,255,.02)}
+    tr:hover td{background: rgba(124,140,255,.04)}
+    .badges{display:flex; gap:8px; flex-wrap:wrap}
+    .badge{
+      padding:6px 10px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); font-size:12px;
+    }
+    .badge.ok{color:var(--ok)}
+    .badge.warn{color:var(--warn)}
+    .badge.danger{color:var(--danger)}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .row > *{flex:1}
+    .input, select, textarea{
+      width:100%; background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:14px;
+      padding:12px 14px; outline:none; font-size:14px;
+    }
+    textarea{min-height:92px; resize:vertical}
+    .subgrid{display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px}
+    .muted{color:var(--muted)}
+    .list{display:grid; gap:10px}
+    .mini{font-size:12px; color:var(--muted)}
+    .chip{display:inline-flex; gap:6px; align-items:center; padding:5px 9px; border-radius:999px; font-size:12px; background:var(--panel-2); border:1px solid var(--border)}
+    .hidden{display:none !important}
+    .modal-backdrop{
+      position:fixed; inset:0; background:rgba(0,0,0,.48); display:none; align-items:center; justify-content:center; padding:18px; z-index:50;
+    }
+    .modal{
+      width:min(860px, 100%); background:var(--panel); border:1px solid var(--border); border-radius:24px; box-shadow:var(--shadow); padding:18px;
+      max-height:90vh; overflow:auto;
+    }
+    .modal header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px}
+    .modal h2{margin:0; font-size:18px}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .footer-note{margin-top:8px; color:var(--muted); font-size:12px}
+    .svg-box{height:220px}
+    .kpi-bar{height:8px; border-radius:999px; background:var(--panel-2); overflow:hidden; border:1px solid var(--border)}
+    .kpi-bar > span{display:block; height:100%; background:linear-gradient(90deg, var(--brand), var(--brand-2))}
+    @media (max-width: 1100px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:relative; height:auto; border-left:0; border-bottom:1px solid var(--border)}
+      .stats{grid-template-columns: repeat(2, minmax(0, 1fr))}
+      .stat{grid-column: span 6}
+      .section{grid-template-columns: 1fr}
+    }
+    @media (max-width: 700px){
+      .main{padding:14px}
+      .stats{grid-template-columns: 1fr}
+      .stat{grid-column: span 12}
+      .subgrid{grid-template-columns: 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app" data-theme="dark">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">T</div>
+        <div>
+          <h1>Teacher Dashboard</h1>
+          <p>GitHub Pages + Firebase sync</p>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button data-view="dashboard" class="active"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+        <button data-view="students"><i data-lucide="users"></i> Students</button>
+        <button data-view="subscriptions"><i data-lucide="wallet"></i> Subscriptions</button>
+        <button data-view="archives"><i data-lucide="calendar-range"></i> Month Archive</button>
+        <button data-view="settings"><i data-lucide="settings"></i> Settings</button>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Academic Years</h3>
+        <div class="year-list" id="yearList"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost-btn" id="addYearBtn"><i data-lucide="plus"></i> Add Year</button>
+        </div>
+        <div class="footer-note">Choose a year to show only its students, stats, groups, and monthly records.</div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Status</h3>
+        <div id="syncStatus" class="badge warn">Offline / Local demo</div>
+        <div class="footer-note" id="syncHint">Paste your Firebase config to enable shared data across devices.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search">
+          <i data-lucide="search"></i>
+          <input id="searchInput" placeholder="Search by name, code, or phone..." />
+        </div>
+        <div class="toolbar">
+          <button class="ghost-btn" id="toggleThemeBtn"><i data-lucide="moon-star"></i> Theme</button>
+          <button class="primary-btn" id="addStudentBtn"><i data-lucide="user-plus"></i> Add Student</button>
+          <button class="primary-btn" id="addGroupBtn"><i data-lucide="users-round"></i> Add Group</button>
+          <button class="primary-btn" id="addPaymentBtn"><i data-lucide="banknote"></i> Add Payment</button>
+        </div>
+      </div>
+
+      <section id="dashboardView" class="grid">
+        <div class="cards stats" id="statsGrid"></div>
+        <div class="section">
+          <div class="card">
+            <div class="row" style="align-items:center; justify-content:space-between">
+              <div>
+                <h4>Students in selected year</h4>
+                <div class="muted" id="selectedYearCaption"></div>
+              </div>
+              <span class="chip" id="yearMonthlyFeeChip"></span>
+            </div>
+            <div class="table-wrap" style="margin-top:12px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th><th>Name</th><th>Group</th><th>Phone</th><th>Subscription</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h4>Quick summaries</h4>
+            <div class="list" id="summaryList" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="studentsView" class="grid hidden">
+        <div class="card">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div>
+              <h4>Students</h4>
+              <div class="muted">Filtered by selected academic year.</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-top:12px">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Name</th><th>School</th><th>Group</th><th>Phone</th><th>Birth</th><th>Joined</th><th>Subscription</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="fullStudentsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="subscriptionsView" class="grid hidden">
+        <div class="section">
+          <div class="card">
+            <h4>Current year subscriptions</h4>
+            <div class="table-wrap" style="margin-top:12px">
+              <table>
+                <thead>
+                  <tr><th>Month</th><th>Student</th><th>Group</th><th>Due</th><th>Paid</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="subsTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h4>Month summary</h4>
+            <div id="monthSummary" class="list" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="archivesView" class="grid hidden">
+        <div class="card">
+          <div class="row" style="align-items:center">
+            <div>
+              <h4>Month Archive</h4>
+              <div class="muted">See how each past month was paid and reported.</div>
+            </div>
+            <div class="row" style="flex:0 0 auto">
+              <select id="archiveYearSelect" style="min-width:220px"></select>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-top:12px">
+            <table>
+              <thead>
+                <tr><th>Month</th><th>Paid students</th><th>Unpaid</th><th>Collected</th><th>Due</th><th>Report</th></tr>
+              </thead>
+              <tbody id="archiveTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="settingsView" class="grid hidden">
+        <div class="section">
+          <div class="card">
+            <h4>Settings</h4>
+            <div class="subgrid" style="margin-top:12px">
+              <div>
+                <label class="mini">Monthly fee default</label>
+                <input id="globalFeeInput" type="number" min="0" class="input" />
+              </div>
+              <div>
+                <label class="mini">Theme</label>
+                <select id="themeSelect">
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+              <div>
+                <label class="mini">Firebase config status</label>
+                <div class="badge warn" id="firebaseState">Not configured</div>
+              </div>
+              <div>
+                <label class="mini">Data sync mode</label>
+                <div class="badge" id="dataMode">Local</div>
+              </div>
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button class="primary-btn" id="saveSettingsBtn"><i data-lucide="save"></i> Save settings</button>
+              <button class="ghost-btn" id="exportBtn"><i data-lucide="download"></i> Export JSON</button>
+              <label class="ghost-btn" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer">
+                <i data-lucide="upload"></i> Import JSON
+                <input id="importInput" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+            <div class="footer-note">Add your Firebase config in <code>firebase-config.js</code> and enable Realtime Database rules appropriate for your use case.</div>
+          </div>
+
+          <div class="card">
+            <h4>Firebase config</h4>
+            <div class="muted" style="margin-top:10px">Put your project keys in <code>firebase-config.js</code>.</div>
+            <pre class="card" style="white-space:pre-wrap; background:var(--panel-2); margin-top:12px; border-radius:18px; padding:14px; overflow:auto;">window.FIREBASE_CONFIG = {
+  apiKey: "...",
+  authDomain: "...",
+  databaseURL: "...",
+  projectId: "...",
+  appId: "..."
+};</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <script>
+    window.FIREBASE_CONFIG = window.FIREBASE_CONFIG || null;
+  </script>
+  <script src="firebase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
